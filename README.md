@@ -131,7 +131,10 @@ answer and swap cleanly.
    `llama-bench -m <file> -n 128 -p 512 -ngl 0 -t 12 -nopo 0,1 -r 3 -o md`. In a preset the key is `no-op-offload = true`.
 3. **Putting part of the model on the cards.** llama.cpp can keep the experts in RAM and put everything else on the GPUs:
    `n-gpu-layers = 99` plus `cpu-moe = true` (and your usual `split-mode = layer`, `tensor-split = 1,1`, `flash-attn = on`). On an
-   old 8 GB NVIDIA card with CUDA, a split like that took Gemma from about 15 to about 21 tok/s for me. I have not run it on Vulkan
+   old 8 GB NVIDIA card with CUDA, a split like that (the experts of the first 20 layers kept in RAM, `-ncmoe 20`) took Gemma from
+   about 15 tok/s on the CPU alone to about 16.7 on stock llama.cpp: a small gain. *Correction, 2026-11-27: this line first said
+   "about 21". The 21 (21.8) came from a build carrying my own patch for that old card generation, which is not in llama.cpp, so
+   it was never a number you could expect. 16.7 is the stock figure.* I have not run it on Vulkan
    with two D500s, and the PCIe bounce you measured on your 32B hybrid may eat the gain. Worth one benchmark:
    add `-ngl 99 -ncmoe 99 -sm layer -ts 1/1 -fa 1` to the llama-bench line.
 4. **12 threads.** I only have 10 cores. Going from 8 to 10 threads gave me 5 to 9% more; you measured +22% from 8 to 12 on your 32B.
